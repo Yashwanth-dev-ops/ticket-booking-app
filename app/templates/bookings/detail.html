@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.public_id[:8] }}{% endblock %}
+{% block content %}
+<section class="booking-page">
+  {% if booking.status == "confirmed" %}
+  <div class="ticket" aria-label="Your ticket">
+    <div class="ticket-main">
+      <p class="ticket-kicker">Admit {{ booking.items|length }}</p>
+      <h1>{{ booking.event.title }}</h1>
+      <p class="ticket-when"><time>{{ booking.event.starts_at|dt }}</time></p>
+      <p>{{ booking.event.venue }}, {{ booking.event.city }}</p>
+      <p class="ticket-seats">{% for i in booking.items %}<span>{{ i.seat_label }}</span>{% endfor %}</p>
+      <p class="muted small">Booked by {{ booking.user.full_name }}</p>
+    </div>
+    <div class="ticket-stub">
+      <img src="/bookings/{{ booking.public_id }}/qr.png" alt="QR code for ticket {{ booking.ticket_code }}" width="160" height="160">
+      <p class="ticket-code">{{ booking.ticket_code }}</p>
+      {% if booking.checked_in_at %}<p class="status-pill status-used">Used {{ booking.checked_in_at|dt }}</p>{% endif %}
+    </div>
+  </div>
+  <p class="actions">
+    <a class="button secondary" href="/bookings/{{ booking.public_id }}/receipt">View receipt</a>
+  </p>
+  {% else %}
+  <h1>{{ booking.event.title }}</h1>
+  <p class="status-pill status-{{ booking.status }}">{{ booking.status|capitalize }}</p>
+  {% if booking.status == "pending" %}
+    <p><a class="button" href="/bookings/{{ booking.public_id }}/checkout">Continue to payment</a></p>
+  {% endif %}
+  {% if booking.invoice_number %}<p><a href="/bookings/{{ booking.public_id }}/receipt">View receipt</a></p>{% endif %}
+  {% endif %}
+
+  <section class="tracking" aria-labelledby="track-h">
+    <h2 id="track-h">Booking history</h2>
+    <ol class="timeline">
+      {% for t in booking.timeline %}
+      <li class="timeline-{{ t.kind }}"><time>{{ t.created_at|dt }}</time><span>{{ t.message }}</span></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  {% if booking.payments %}
+  <section aria-labelledby="pay-h">
+    <h2 id="pay-h">Payments</h2>
+    <table class="data">
+      <thead><tr><th>When</th><th>Type</th><th>Method</th><th>Amount</th><th>Result</th><th>Reference</th></tr></thead>
+      <tbody>
+      {% for p in booking.payments %}
+      <tr>
+        <td>{{ p.created_at|dt }}</td><td>{{ p.kind|capitalize }}</td><td>{{ methods.get(p.method, p.method) }}</td>
+        <td>{{ p.amount_paise|rupees }}</td>
+        <td>{{ p.status|capitalize }}{% if p.failure_reason %}: {{ p.failure_reason }}{% endif %}</td>
+        <td class="mono-small">{{ p.provider_ref }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if can_cancel %}
+  <form method="post" action="/bookings/{{ booking.public_id }}/cancel" class="danger-zone" data-confirm="Cancel this booking? {% if booking.status == 'confirmed' %}You'll get a full refund (demo money).{% endif %}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="button danger" type="submit">Cancel booking</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Admin</h1>
+  <nav class="subnav" aria-label="Admin">
+    <a href="/admin/users">Users</a><a href="/admin/bookings">Bookings</a><a href="/admin/audit">Audit log</a>
+  </nav>
+</div>
+<div class="stats">
+  <div><strong>{{ stats.users }}</strong><span>users ({{ stats.organizers }} organizers)</span></div>
+  <div><strong>{{ stats.events_live }}</strong><span>live events, {{ stats.events_draft }} drafts</span></div>
+  <div><strong>{{ stats.bookings_confirmed }}</strong><span>confirmed bookings</span></div>
+  <div><strong>{{ stats.bookings_pending }}</strong><span>holds waiting for payment</span></div>
+  <div><strong>{{ stats.gross_paise|rupees }}</strong><span>collected (demo)</span></div>
+  <div><strong>{{ stats.refunded_paise|rupees }}</strong><span>refunded</span></div>
+  <div><strong>{{ stats.net_paise|rupees }}</strong><span>net</span></div>
+  <div><strong>{{ stats.payments_failed }}</strong><span>failed payments</span></div>
+</div>
+<h2>Latest bookings</h2>
+{% include "admin/_bookings_table.html" %}
+{% endblock %}

@@ -1,0 +1,20 @@
+{% set rows = recent if recent is defined else bookings %}
+{% if rows %}
+<table class="data">
+  <thead><tr><th>Booking</th><th>Customer</th><th>Event</th><th>Total</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for b in rows %}
+  <tr>
+    <td><a class="mono-small" href="/bookings/{{ b.public_id }}">{{ b.public_id[:12] }}</a></td>
+    <td>{{ b.user.email }}</td>
+    <td>{{ b.event.title }}</td>
+    <td>{{ b.total_paise|rupees }}</td>
+    <td><span class="status-pill status-{{ b.status }}">{{ b.status|capitalize }}</span></td>
+    <td>{{ b.created_at|dt }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>No bookings found.</p></div>
+{% endif %}

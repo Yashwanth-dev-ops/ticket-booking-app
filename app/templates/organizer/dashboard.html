@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Organizer{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Your events</h1>
+  <a class="button" href="/organizer/events/new">Create event</a>
+</div>
+{% if rows %}
+<table class="data">
+  <thead><tr><th>Event</th><th>When</th><th>Status</th><th>Sold</th><th>Checked in</th><th>Ticket revenue</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><a href="/organizer/events/{{ r.event.id }}">{{ r.event.title }}</a></td>
+    <td>{{ r.event.starts_at|dt }}</td>
+    <td><span class="status-pill status-{{ r.event.status }}">{{ r.event.status|capitalize }}</span></td>
+    <td>{{ r.sales.seats_sold }} / {{ r.sales.seats_sold + r.sales.seats_held + r.sales.seats_available }}</td>
+    <td>{{ r.sales.checked_in }} of {{ r.sales.bookings }} bookings</td>
+    <td>{{ r.sales.ticket_revenue_paise|rupees }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>You haven't created any events yet.</p><p><a class="button" href="/organizer/events/new">Create your first event</a></p></div>
+{% endif %}
+{% endblock %}

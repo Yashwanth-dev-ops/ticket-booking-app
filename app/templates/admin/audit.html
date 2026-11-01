@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Audit log</h1>
+  <a href="/admin">Back to admin</a>
+</div>
+<form method="get" class="search">
+  <label class="visually-hidden" for="action">Action</label>
+  <select id="action" name="action">
+    <option value="">All actions</option>
+    {% for a in actions %}<option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+  <button class="button" type="submit">Filter</button>
+</form>
+<table class="data">
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+  <tr>
+    <td>{{ e.created_at|dt }}</td>
+    <td>{{ e.actor.email if e.actor else "system" }}</td>
+    <td class="mono-small">{{ e.action }}</td>
+    <td class="mono-small">{{ e.target }}</td>
+    <td>{{ e.details }}</td>
+    <td class="mono-small">{{ e.ip_address }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">Nothing recorded yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

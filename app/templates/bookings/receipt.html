@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ booking.invoice_number }}{% endblock %}
+{% block content %}
+<article class="receipt">
+  <header class="receipt-head">
+    <div>
+      <h1>Tax invoice</h1>
+      <p>{{ settings.company_name }}<br>GSTIN {{ settings.company_gstin }}</p>
+    </div>
+    <dl class="receipt-meta">
+      <dt>Invoice</dt><dd>{{ booking.invoice_number }}</dd>
+      <dt>Date</dt><dd>{{ booking.confirmed_at|dt }}</dd>
+      <dt>Booking</dt><dd>{{ booking.public_id }}</dd>
+      <dt>Status</dt><dd>{{ booking.status|capitalize }}</dd>
+    </dl>
+  </header>
+
+  <p><strong>Billed to:</strong> {{ booking.user.full_name }}, {{ booking.user.email }}</p>
+  <p><strong>Event:</strong> {{ booking.event.title }}, {{ booking.event.starts_at|dt }}, {{ booking.event.venue }}, {{ booking.event.city }}</p>
+
+  <table class="money">
+    <thead><tr><th>Item</th><th>Amount</th></tr></thead>
+    <tbody>
+    {% for item in booking.items %}
+      <tr><td>Ticket, seat {{ item.seat_label }}</td><td>{{ item.price_paise|rupees }}</td></tr>
+    {% endfor %}
+      <tr class="sub"><td>Tickets subtotal</td><td>{{ booking.subtotal_paise|rupees }}</td></tr>
+      <tr><td>Convenience fee</td><td>{{ booking.fee_paise|rupees }}</td></tr>
+      <tr><td>GST on convenience fee</td><td>{{ booking.tax_paise|rupees }}</td></tr>
+      <tr class="total"><td>Total paid</td><td>{{ booking.total_paise|rupees }}</td></tr>
+      {% for p in booking.payments if p.kind == "refund" and p.status == "refunded" %}
+      <tr class="refund"><td>Refunded on {{ p.created_at|dt }}</td><td>−{{ p.amount_paise|rupees }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% for p in booking.payments if p.kind == "charge" and p.status == "succeeded" %}
+  <p class="muted small">Paid via {{ methods.get(p.method, p.method) }}, reference {{ p.provider_ref }}.</p>
+  {% endfor %}
+  <p class="demo-note">Demo invoice: no real money was charged and this is not a valid tax document.</p>
+  <p class="no-print"><button class="button secondary" type="button" data-print>Print or save as PDF</button>
+    <a href="/bookings/{{ booking.public_id }}">Back to booking</a></p>
+</article>
+{% endblock %}

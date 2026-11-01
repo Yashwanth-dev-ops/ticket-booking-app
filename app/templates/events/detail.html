@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<article class="event-detail">
+  <div class="event-head">
+    {% set url = poster_url(event.poster_key) %}
+    {% if url %}<img class="poster" src="{{ url }}" alt="Poster for {{ event.title }}">{% endif %}
+    <div>
+      {% if event.status != "published" %}<p class="status-pill status-{{ event.status }}">{{ event.status|capitalize }}</p>{% endif %}
+      <h1>{{ event.title }}</h1>
+      <p class="when"><time>{{ event.starts_at|dt }}</time></p>
+      <p>{{ event.venue }}, {{ event.city }}</p>
+      {% if event.description %}<p class="description">{{ event.description }}</p>{% endif %}
+      {% if is_owner %}<p><a href="/organizer/events/{{ event.id }}">Manage this event</a></p>{% endif %}
+    </div>
+  </div>
+
+  {% if sections %}
+  <section class="seat-picker" aria-labelledby="seats-h">
+    <h2 id="seats-h">Choose your seats</h2>
+    <div class="stage" aria-hidden="true">Stage</div>
+    <form method="post" action="/events/{{ event.id }}/hold" data-seat-form data-max="{{ settings.max_seats_per_booking }}" {% if not bookable %}data-closed{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% for section, rows in sections.items() %}
+      {% set first = (rows.values()|list)[0][0] %}
+      <fieldset class="section-block">
+        <legend>{{ section }} <span class="muted">{{ first.price_paise|rupees }}</span></legend>
+        {% for row, seats in rows.items() %}
+        <div class="seat-row">
+          <span class="row-label" aria-hidden="true">{{ row }}</span>
+          {% for s in seats %}
+          <label class="seat {% if not s.free %}seat-taken{% endif %}" title="{{ s.label }} · {{ s.price_paise|rupees }}">
+            <input type="checkbox" name="seat_ids" value="{{ s.id }}" data-price="{{ s.price_paise }}"
+                   {% if not s.free or not bookable %}disabled{% endif %}>
+            <span class="visually-hidden">Seat {{ s.label }}{% if not s.free %}, taken{% endif %}</span>
+            <span aria-hidden="true">{{ s.number }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+      <div class="seat-legend" aria-hidden="true">
+        <span><i class="seat-swatch"></i>Available</span>
+        <span><i class="seat-swatch picked"></i>Your pick</span>
+        <span><i class="seat-swatch taken"></i>Taken</span>
+      </div>
+      {% if bookable %}
+      <div class="seat-summary">
+        <p data-seat-summary>No seats selected. You can pick up to {{ settings.max_seats_per_booking }}.</p>
+        {% if user %}
+          <button class="button" type="submit" data-seat-submit disabled>Hold these seats</button>
+        {% else %}
+          <a class="button" href="/login?next=/events/{{ event.id }}">Log in to book</a>
+        {% endif %}
+        <p class="muted small">Seats are held for {{ settings.seat_hold_minutes }} minutes while you pay.</p>
+      </div>
+      {% else %}
+      <p class="flash flash-info">Booking is closed for this event.</p>
+      {% endif %}
+    </form>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

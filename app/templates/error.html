@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ status }}{% endblock %}
+{% block content %}
+<section class="narrow error-page">
+  <p class="error-code">{{ status }}</p>
+  <h1>{% if status == 404 %}Page not found{% elif status == 403 %}Not allowed{% elif status == 429 %}Slow down{% elif status >= 500 %}Server error{% else %}Something's wrong{% endif %}</h1>
+  <p>{{ detail }}</p>
+  <p><a class="button" href="/">Go to events</a></p>
+</section>
+{% endblock %}

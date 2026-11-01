@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Pay for your seats{% endblock %}
+{% block content %}
+<section class="checkout">
+  <div>
+    <h1>Pay for your seats</h1>
+    <p class="countdown" data-countdown="{{ seconds_left }}">Seats held for <strong data-countdown-text>{{ seconds_left // 60 }}:{{ '%02d' % (seconds_left % 60) }}</strong></p>
+    <h2>{{ booking.event.title }}</h2>
+    <p class="muted">{{ booking.event.starts_at|dt }} · {{ booking.event.venue }}, {{ booking.event.city }}</p>
+
+    <table class="money">
+      {% for item in booking.items %}
+      <tr><td>{{ item.seat_label }}</td><td>{{ item.price_paise|rupees }}</td></tr>
+      {% endfor %}
+      <tr class="sub"><td>Tickets</td><td>{{ booking.subtotal_paise|rupees }}</td></tr>
+      <tr><td>Convenience fee ({{ settings.convenience_fee_percent|round(1) }}%)</td><td>{{ booking.fee_paise|rupees }}</td></tr>
+      <tr><td>GST on fee ({{ settings.gst_percent|round(1) }}%)</td><td>{{ booking.tax_paise|rupees }}</td></tr>
+      <tr class="total"><td>Total</td><td>{{ booking.total_paise|rupees }}</td></tr>
+    </table>
+  </div>
+
+  <form method="post" action="/bookings/{{ booking.public_id }}/pay" class="form pay-box">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <fieldset>
+      <legend>Payment method</legend>
+      {% for key, label in methods.items() %}
+      <label class="radio"><input type="radio" name="method" value="{{ key }}" {% if loop.first %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset class="test-box">
+      <legend>Test outcome (demo gateway)</legend>
+      <p class="small muted">This is pretend money. Choose what the fake bank should do, so you can try failures too.</p>
+      {% for key, label in outcomes.items() %}
+      <label class="radio"><input type="radio" name="test_outcome" value="{{ key }}" {% if loop.first %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </fieldset>
+    <button class="button wide" type="submit" data-once>Pay {{ booking.total_paise|rupees }}</button>
+  </form>
+
+  <form method="post" action="/bookings/{{ booking.public_id }}/cancel" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="link-button" type="submit">Release these seats</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create event{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Create event</h1>
+  <p class="muted">The event starts as a draft. You'll add seats and a poster next, then publish it.</p>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/organizer/events/new" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% include "organizer/_event_fields.html" %}
+    <button class="button" type="submit">Create draft</button>
+  </form>
+</section>
+{% endblock %}

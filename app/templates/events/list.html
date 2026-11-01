@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Upcoming events{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>What's on</h1>
+  <form class="search" method="get" action="/" role="search">
+    <label class="visually-hidden" for="q">Search events</label>
+    <input id="q" name="q" value="{{ q }}" placeholder="Artist, show or venue">
+    <label class="visually-hidden" for="city">City</label>
+    <select id="city" name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}<option value="{{ c }}" {% if c|lower == city|lower %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <button class="button" type="submit">Search</button>
+  </form>
+</section>
+
+{% if events %}
+<ul class="event-grid">
+  {% for e in events %}
+  <li class="event-card">
+    <a href="/events/{{ e.id }}">
+      {% set url = poster_url(e.poster_key) %}
+      {% if url %}<img src="{{ url }}" alt="" loading="lazy">{% else %}<div class="poster-fallback" aria-hidden="true">{{ e.title[:1] }}</div>{% endif %}
+      <div class="event-card-body">
+        <time>{{ e.starts_at|dt }}</time>
+        <h2>{{ e.title }}</h2>
+        <p class="muted">{{ e.venue }}, {{ e.city }}</p>
+        <p class="price-line">
+          {% if e.seats_left %}From {{ e.min_price_paise|rupees }} <span class="muted">({{ e.seats_left }} seats left)</span>
+          {% else %}<span class="sold-out">Sold out</span>{% endif %}
+        </p>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if page > 1 %}<a href="/?q={{ q|urlencode }}&city={{ city|urlencode }}&page={{ page - 1 }}">Previous</a>{% endif %}
+  <span>Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="/?q={{ q|urlencode }}&city={{ city|urlencode }}&page={{ page + 1 }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+  <p>No upcoming events match that search.</p>
+  {% if q or city %}<p><a href="/">Show all events</a></p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

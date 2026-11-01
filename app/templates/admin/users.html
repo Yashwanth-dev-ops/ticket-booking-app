@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Users</h1>
+  <a href="/admin">Back to admin</a>
+</div>
+<form method="get" class="search" role="search">
+  <label class="visually-hidden" for="q">Search users</label>
+  <input id="q" name="q" value="{{ q }}" placeholder="Name or email">
+  <button class="button" type="submit">Search</button>
+</form>
+<table class="data">
+  <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Role</th><th>Account</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.full_name }}</td>
+    <td>{{ u.email }}</td>
+    <td>{{ u.created_at|dt }}</td>
+    <td>
+      <form method="post" action="/admin/users/{{ u.id }}/role" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label class="visually-hidden" for="role-{{ u.id }}">Role for {{ u.email }}</label>
+        <select id="role-{{ u.id }}" name="role" {% if u.id == user.id %}disabled{% endif %}>
+          {% for r in roles %}<option value="{{ r.value }}" {% if u.role == r.value %}selected{% endif %}>{{ r.value|capitalize }}</option>{% endfor %}
+        </select>
+        {% if u.id != user.id %}<button class="button small secondary" type="submit">Change</button>{% endif %}
+      </form>
+    </td>
+    <td>
+      {% if u.id != user.id %}
+      <form method="post" action="/admin/users/{{ u.id }}/active" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="button small {% if u.is_active %}danger{% else %}secondary{% endif %}" type="submit">{{ "Deactivate" if u.is_active else "Activate" }}</button>
+      </form>
+      {% else %}You{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

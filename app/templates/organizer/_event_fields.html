@@ -1,0 +1,5 @@
+<label>Title <input name="title" value="{{ form.title or '' }}" required maxlength="200"></label>
+<label>Venue <input name="venue" value="{{ form.venue or '' }}" required maxlength="200"></label>
+<label>City <input name="city" value="{{ form.city or '' }}" required maxlength="100"></label>
+<label>Starts at ({{ settings.display_timezone }}) <input type="datetime-local" name="starts_at" value="{{ form.starts_at or '' }}" required></label>
+<label>Description <textarea name="description" rows="5" maxlength="5000">{{ form.description or '' }}</textarea></label>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Check-in{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Venue check-in</h1>
+  <p class="muted">Scan the customer's QR code with your phone camera, or type the code printed under it.</p>
+  {% if error %}<div class="checkin-result bad" role="alert"><strong>Do not admit.</strong> {{ error }}</div>{% endif %}
+  {% if ok %}<div class="checkin-result good" role="status"><strong>Admit.</strong> {{ message }}</div>{% endif %}
+  <form method="post" action="/organizer/check-in" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Ticket code <input name="ticket_code" value="{{ code or '' }}" placeholder="TB-XXXXXXXXXX" required autofocus autocomplete="off" class="mono"></label>
+    <button class="button wide" type="submit">Check ticket</button>
+  </form>
+</section>
+{% endblock %}

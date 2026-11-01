@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My tickets{% endblock %}
+{% block content %}
+<h1>My tickets</h1>
+{% if bookings %}
+<table class="data">
+  <thead><tr><th>Event</th><th>When</th><th>Seats</th><th>Total</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+  <tr>
+    <td><a href="/bookings/{{ b.public_id }}">{{ b.event.title }}</a></td>
+    <td>{{ b.event.starts_at|dt }}</td>
+    <td>{{ b.items|map(attribute="seat_label")|join(", ") }}</td>
+    <td>{{ b.total_paise|rupees }}</td>
+    <td><span class="status-pill status-{{ b.status }}">{% if b.checked_in_at %}Used{% elif b.status == "confirmed" and b.event.starts_at < now %}Past{% else %}{{ b.status|capitalize }}{% endif %}</span></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>You haven't booked anything yet.</p><p><a class="button" href="/">Find an event</a></p></div>
+{% endif %}
+{% endblock %}

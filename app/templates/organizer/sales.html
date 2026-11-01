@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Sales: {{ event.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Sales: {{ event.title }}</h1>
+    <p class="muted">{{ event.starts_at|dt }} · <a href="/organizer/events/{{ event.id }}">Back to event</a></p>
+  </div>
+  <a class="button secondary" href="/organizer/events/{{ event.id }}/sales.csv">Download CSV</a>
+</div>
+<div class="stats">
+  <div><strong>{{ sales.bookings }}</strong><span>confirmed bookings</span></div>
+  <div><strong>{{ sales.tickets }}</strong><span>tickets</span></div>
+  <div><strong>{{ sales.checked_in }}</strong><span>checked in</span></div>
+  <div><strong>{{ sales.ticket_revenue_paise|rupees }}</strong><span>ticket revenue</span></div>
+</div>
+{% if bookings %}
+<table class="data">
+  <thead><tr><th>Customer</th><th>Seats</th><th>Ticket code</th><th>Paid</th><th>Status</th><th>Checked in</th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+  <tr>
+    <td><a href="/bookings/{{ b.public_id }}">{{ b.user.full_name }}</a><br><span class="muted small">{{ b.user.email }}</span></td>
+    <td>{{ b.items|map(attribute="seat_label")|join(", ") }}</td>
+    <td class="mono-small">{{ b.ticket_code or "" }}</td>
+    <td>{{ b.total_paise|rupees }}</td>
+    <td><span class="status-pill status-{{ b.status }}">{{ b.status|capitalize }}</span></td>
+    <td>{{ b.checked_in_at|dt if b.checked_in_at else "Not yet" }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>No bookings yet.</p></div>
+{% endif %}
+{% endblock %}

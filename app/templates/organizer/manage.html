@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Manage {{ event.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ event.title }}</h1>
+    <p><span class="status-pill status-{{ event.status }}">{{ event.status|capitalize }}</span>
+       <a href="/events/{{ event.id }}">View public page</a> ·
+       <a href="/organizer/events/{{ event.id }}/sales">Sales and check-ins</a></p>
+  </div>
+  <div class="head-actions">
+    {% if event.status == "draft" %}
+    <form method="post" action="/organizer/events/{{ event.id }}/publish" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button" type="submit" {% if not has_seats %}disabled title="Add seats first"{% endif %}>Publish event</button>
+    </form>
+    {% endif %}
+    {% if event.status != "cancelled" %}
+    <form method="post" action="/organizer/events/{{ event.id }}/cancel" class="inline" data-confirm="Cancel this event? Every booking will be refunded automatically.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="button danger" type="submit">Cancel event</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="stats">
+  <div><strong>{{ sales.seats_sold }}</strong><span>seats sold</span></div>
+  <div><strong>{{ sales.seats_held }}</strong><span>on hold right now</span></div>
+  <div><strong>{{ sales.seats_available }}</strong><span>available</span></div>
+  <div><strong>{{ sales.ticket_revenue_paise|rupees }}</strong><span>ticket revenue</span></div>
+</div>
+
+<div class="two-col">
+  <section>
+    <h2>Details</h2>
+    <form method="post" action="/organizer/events/{{ event.id }}/edit" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% include "organizer/_event_fields.html" %}
+      <button class="button secondary" type="submit" {% if event.status == "cancelled" %}disabled{% endif %}>Save details</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Seat layout</h2>
+    {% if event.status == "draft" %}
+    <p class="muted small">One section per line: name, rows, seats per row, price in rupees. Rows are lettered A, B, C from the stage.</p>
+    <form method="post" action="/organizer/events/{{ event.id }}/seats" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label class="visually-hidden" for="layout">Seat layout</label>
+      <textarea id="layout" name="layout" rows="6" class="mono">{{ layout_text }}</textarea>
+      <button class="button secondary" type="submit">{% if has_seats %}Replace seats{% else %}Create seats{% endif %}</button>
+    </form>
+    {% else %}
+    <pre class="mono">{{ layout_text }}</pre>
+    <p class="muted small">The layout is locked once the event is published.</p>
+    {% endif %}
+
+    <h2>Poster</h2>
+    {% set url = poster_url(event.poster_key) %}
+    {% if url %}<img class="poster small-poster" src="{{ url }}" alt="Current poster">{% endif %}
+    <form method="post" action="/organizer/events/{{ event.id }}/poster" enctype="multipart/form-data" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Image (JPEG, PNG or WebP, up to 5 MB) <input type="file" name="poster" accept="image/jpeg,image/png,image/webp" required></label>
+      <button class="button secondary" type="submit">Upload poster</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
